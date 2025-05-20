@@ -1,4 +1,5 @@
 package com.eyano.sokobackendspringboot.dto;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -12,7 +13,10 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@NotNull
 public class ProductDto {
+
+
     private UUID id;
     private String name;
     private String description;

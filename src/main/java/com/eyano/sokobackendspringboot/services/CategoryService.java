@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -18,62 +17,61 @@ import java.util.stream.Collectors;
 public class CategoryService {
     @Autowired
     private CategoryRepository categoryRepository;
-    public Category getCategory (UUID categoryId){
-        Optional<Category> category = categoryRepository.findById(categoryId);
-        return category.orElse(null);
+
+    public Category getCategory(UUID categoryId) {
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + categoryId));
     }
 
-    public Category createCategory(CategoryDto categoryDto){
-        Category category= mapToEntity(categoryDto);
+    public Category createCategory(CategoryDto categoryDto) {
+        Category category = mapToEntity(categoryDto);
         return categoryRepository.save(category);
     }
-    private Category mapToEntity(CategoryDto categoryDto){
+
+    private Category mapToEntity(CategoryDto categoryDto) {
         Category category = Category.builder()
                 .code(categoryDto.getCode())
                 .name(categoryDto.getName())
                 .description(categoryDto.getDescription())
                 .build();
-        if (null != categoryDto.getCategoryTypeList()){
-            List<CategoryType> categoryTypes = mapToCategoryTypesList(categoryDto.getCategoryTypeList(),category);
+        if (categoryDto.getCategoryTypeList() != null) {
+            List<CategoryType> categoryTypes = mapToCategoryTypesList(categoryDto.getCategoryTypeList(), category);
             category.setCategoryTypes(categoryTypes);
         }
-
         return category;
     }
 
     private List<CategoryType> mapToCategoryTypesList(List<CategoryTypeDto> categoryTypeList, Category category) {
-        return categoryTypeList.stream().map(categoryTypeDto ->
-                {   CategoryType categoryType= new CategoryType();
-                    categoryType.setCode(categoryTypeDto.getCode());
-                    categoryType.setName(categoryTypeDto.getName());
-                    categoryType.setDescription(categoryTypeDto.getDescription());
-                    categoryType.setCategory(category);
-                    return categoryType;})
-                .collect(Collectors.toList());
+        return categoryTypeList.stream().map(categoryTypeDto -> {
+            CategoryType categoryType = new CategoryType();
+            categoryType.setCode(categoryTypeDto.getCode());
+            categoryType.setName(categoryTypeDto.getName());
+            categoryType.setDescription(categoryTypeDto.getDescription());
+            categoryType.setCategory(category);
+            return categoryType;
+        }).collect(Collectors.toList());
     }
 
     public List<Category> getAllCategory() {
         return categoryRepository.findAll();
     }
 
-    public Category updateCategory(CategoryDto categoryDto) {
-        Category category = categoryRepository.findById(categoryDto.getId())
-                .orElseThrow(()->new ResourceNotFoundException("Nous n'arrivons pas à trouver la categorie :"+categoryDto.getId()));
-        if(null != categoryDto.getName()){
-            category.setName(category.getName());
-        }
-        if(null != categoryDto.getCode()){
-            category.setCode(category.getCode());
-        }
-        if(null != categoryDto.getDescription()){
-            category.setDescription(category.getDescription());
-        }
-        if (categoryDto.getCategoryTypeList() != null){
-            List<CategoryType>list = mapToCategoryTypesList(categoryDto.getCategoryTypeList(),category);
+    public Category updateCategory(CategoryDto categoryDto, UUID categoryId) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Categorie non Disponible id: " + categoryId));
+        category.setName(categoryDto.getName());
+        category.setCode(categoryDto.getCode());
+        category.setDescription(categoryDto.getDescription());
+        if (categoryDto.getCategoryTypeList() != null) {
+            List<CategoryType> list = mapToCategoryTypesList(categoryDto.getCategoryTypeList(), category);
             category.setCategoryTypes(list);
         }
-
-
         return categoryRepository.save(category);
+    }
+
+    public void deleteCategory(UUID categoryId) {
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Categorie non Disponible id: " + categoryId));
+        categoryRepository.deleteById(categoryId);
     }
 }
