@@ -49,14 +49,15 @@ public class Product {
     private List<ProductVariant> productVariants;
 
     @ManyToOne
-    @JoinColumn (name="category_id",nullable = false)
-    private CategoryType categoryType;
-
-    @ManyToOne
     @JoinColumn (name="categoryType_id",nullable = false)
     private Category category;
 
+    @ManyToOne
+    @JoinColumn (name="category_id",nullable = false)
+    private CategoryType categoryType;
 
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
+    private List<Resources> resources;
 
     @PrePersist
     protected void onCreate(){
