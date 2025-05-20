@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import com.eyano.sokobackendspringboot.entities.*;
 
 import java.util.List;
-import java.util.Scanner;
 
 @Service
 public class ProductServiceImpl implements ProductService {
@@ -16,7 +15,8 @@ public class ProductServiceImpl implements ProductService {
     private ProductRepository productRepository;
 
     @Override
-    public Product addProduct(Product product) {
+    public Product addProduct(ProductDto product) {
+
         return null;
     }
 
@@ -25,5 +25,16 @@ public class ProductServiceImpl implements ProductService {
         List<Product> products= productRepository.findAll();
         //To do Mapping of products into productDto
         return products;
+    }
+
+    private Product creteproduct(ProductDto productDto){
+        Product product= new Product();
+        product.setName(productDto.getName());
+        product.setDescription(productDto.getDescription());
+        product.setBrand(productDto.getBrand());
+        product.setNewArrival(productDto.isNewArrival());
+        product.setPrice(productDto.getPrice());
+
+        return product;
     }
 }
