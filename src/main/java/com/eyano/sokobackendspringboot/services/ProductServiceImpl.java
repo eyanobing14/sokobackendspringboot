@@ -3,12 +3,12 @@ package com.eyano.sokobackendspringboot.services;
 import com.eyano.sokobackendspringboot.dto.ProductDto;
 import com.eyano.sokobackendspringboot.dto.ProductResourceDto;
 import com.eyano.sokobackendspringboot.dto.ProductVariantDto;
-import com.eyano.sokobackendspringboot.repositories.CategoryRepository;
 import com.eyano.sokobackendspringboot.repositories.ProductRepository;
-import jakarta.validation.constraints.NotNull;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import com.eyano.sokobackendspringboot.entities.*;
+import com.eyano.sokobackendspringboot.specification.ProductSpecification;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
@@ -29,10 +29,18 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<Product> getAllProducts() {
-        List<Product> products = productRepository.findAll();
-        //To do Mapping of products into productDto
-        return products;
+    public List<ProductDto> getAllProducts(UUID categoryId, UUID typeId) {
+        Specification<Product> productSpecification=Specification.where(null);
+        if(null!=categoryId){
+            productSpecification=   productSpecification.and(ProductSpecification.hasCategory((categoryId)));
+        }
+        if (null != typeId){
+            productSpecification=   productSpecification.and(ProductSpecification.hasCategoryTypeId((typeId)));
+        }
+        List<Product> products = productRepository.findAll(productSpecification);
+        return products.stream()
+                .map(this::mapToProductDto)
+                .collect(Collectors.toList());
     }
 
     private Product mapToProductEntity(ProductDto productDto) {
@@ -87,5 +95,50 @@ public class ProductServiceImpl implements ProductService {
             productVariant.setProduct(product);
             return productVariant;
         }).collect(Collectors.toList());
+    }
+
+    private ProductDto mapToProductDto(Product product) {
+        ProductDto productDto = new ProductDto();
+        productDto.setId(product.getId());
+        productDto.setName(product.getName());
+        productDto.setDescription(product.getDescription());
+        productDto.setBrand(product.getBrand());
+        productDto.setRating(product.getRating());
+        productDto.setNewArrival(product.isNewArrival());
+        productDto.setPrice(product.getPrice());
+        productDto.setCategoryId(product.getCategory() != null ? product.getCategory().getId() : null);
+        productDto.setCategoryTypeId(product.getCategoryType() != null ? product.getCategoryType().getId() : null);
+
+        if (product.getProductVariants() != null) {
+            productDto.setVariants(product.getProductVariants().stream()
+                    .map(this::mapToProductVariantDto)
+                    .collect(Collectors.toList()));
+        }
+
+        if (product.getResources() != null) {
+            productDto.setProductResources(product.getResources().stream()
+                    .map(this::mapToProductResourceDto)
+                    .collect(Collectors.toList()));
+        }
+
+        return productDto;
+    }
+
+    private ProductVariantDto mapToProductVariantDto(ProductVariant productVariant) {
+        ProductVariantDto variantDto = new ProductVariantDto();
+        variantDto.setId(productVariant.getId());
+        variantDto.setColor(productVariant.getColor());
+        variantDto.setSize(productVariant.getSize());
+        variantDto.setStockQuantity(productVariant.getStockQuantity());
+        return variantDto;
+    }
+
+    private ProductResourceDto mapToProductResourceDto(Resources resource) {
+        ProductResourceDto resourceDto = new ProductResourceDto();
+        resourceDto.setName(resource.getName());
+        resourceDto.setType(resource.getType());
+        resourceDto.setUrl(resource.getUrl());
+        resourceDto.setIsPrimary(resource.getIsPrimary());
+        return resourceDto;
     }
 }
