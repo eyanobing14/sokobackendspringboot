@@ -16,7 +16,6 @@ import java.util.UUID;
 @NotNull
 public class ProductDto {
 
-
     private UUID id;
     private String name;
     private String description;
@@ -26,6 +25,9 @@ public class ProductDto {
     private boolean isNewArrival;
     private UUID categoryId;
     private UUID categoryTypeId;
+    private String categoryName; // Ajout du champ categoryName
+    private String categoryTypeName; // Ajout du champ categoryTypeName
     private List<ProductVariantDto> variants;
     private List<ProductResourceDto> productResources;
+    private String thumbnail;
 }
