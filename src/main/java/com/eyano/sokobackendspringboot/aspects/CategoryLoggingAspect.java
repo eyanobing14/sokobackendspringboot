@@ -7,6 +7,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Aspect
 @Component
 public class CategoryLoggingAspect {
@@ -25,7 +27,9 @@ public class CategoryLoggingAspect {
     public void logMethodEntry(JoinPoint joinPoint) {
         String methodName = joinPoint.getSignature().toShortString();
         Object[] args = joinPoint.getArgs();
-        logger.info("Entering method: {} with arguments: {}", methodName, args);
+        // Éviter toString() sur les arguments en journalisant leur type ou leur présence
+        String argsInfo = args == null || args.length == 0 ? "no arguments" : args.length + " argument(s)";
+        logger.info("Entering method: {} with {}", methodName, argsInfo);
     }
 
     // Advice Around pour journaliser le résultat et le temps d'exécution
@@ -37,7 +41,11 @@ public class CategoryLoggingAspect {
         try {
             Object result = joinPoint.proceed();
             long executionTime = System.currentTimeMillis() - startTime;
-            logger.info("Method {} executed in {} ms with result: {}", methodName, executionTime, result);
+            // Journaliser le type ou la présence du résultat au lieu de toString()
+            String resultInfo = result == null ? "null" : result instanceof List ?
+                    "List of size " + ((List<?>) result).size() :
+                    "Object of type " + result.getClass().getSimpleName();
+            logger.info("Method {} executed in {} ms with result: {}", methodName, executionTime, resultInfo);
             return result;
         } catch (Throwable throwable) {
             logger.error("Exception in method {}: {}", methodName, throwable.getMessage());
