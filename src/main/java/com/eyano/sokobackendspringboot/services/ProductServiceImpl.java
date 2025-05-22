@@ -3,6 +3,7 @@ package com.eyano.sokobackendspringboot.services;
 import com.eyano.sokobackendspringboot.dto.ProductDto;
 import com.eyano.sokobackendspringboot.dto.ProductResourceDto;
 import com.eyano.sokobackendspringboot.dto.ProductVariantDto;
+import com.eyano.sokobackendspringboot.exceptions.ResourceNotFoundException;
 import com.eyano.sokobackendspringboot.mapper.ProductMapper;
 import com.eyano.sokobackendspringboot.repositories.ProductRepository;
 import com.eyano.sokobackendspringboot.entities.*;
@@ -44,5 +45,24 @@ public class ProductServiceImpl implements ProductService {
         return productMapper.getProductsDto(products);
     }
 
+    @Override
+    public ProductDto getProductBySlug(String slug) {
+        Product product=productRepository.findBySlug(slug);
+        if(null==product){
+            throw new ResourceNotFoundException("Product Not Found!");
+        }
+        ProductDto productDto=productMapper.mapToProductDto(product);
+        productDto.setCategoryId(product.getCategory().getId());
+        productDto.setCategoryTypeId(product.getCategoryType().getId());
+        productDto.setVariants(productMapper.mapProductVariantListToDto(product.getProductVariants()));
+        productDto.setProductResources(productMapper.mapProductResourcesListToDto(product.getResources()));
+        return productDto;
+    }
 
+    @Override
+    public ProductDto getProductById(UUID id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product Not Found!"));
+        return productMapper.mapToProductDto(product); // Use correct method and simplify
+    }
 }

@@ -30,4 +30,5 @@ public class ProductDto {
     private List<ProductVariantDto> variants;
     private List<ProductResourceDto> productResources;
     private String thumbnail;
+    private String slug;
 }

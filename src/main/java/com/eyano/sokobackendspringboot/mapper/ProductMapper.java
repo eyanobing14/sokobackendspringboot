@@ -5,6 +5,7 @@ import com.eyano.sokobackendspringboot.dto.ProductResourceDto;
 import com.eyano.sokobackendspringboot.dto.ProductVariantDto;
 import com.eyano.sokobackendspringboot.entities.*;
 import com.eyano.sokobackendspringboot.services.CategoryService;
+import com.eyano.sokobackendspringboot.repositories.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +18,9 @@ public class ProductMapper {
     @Autowired
     private CategoryService categoryService;
 
+    @Autowired
+    private ProductRepository productRepository; // Ajout pour vérifier l'unicité du slug
+
     public Product mapToProductEntity(ProductDto productDto) {
         Product product = new Product();
         product.setName(productDto.getName());
@@ -25,6 +29,19 @@ public class ProductMapper {
         product.setRating(productDto.getRating());
         product.setNewArrival(productDto.isNewArrival());
         product.setPrice(productDto.getPrice());
+
+        // Gérer le slug
+        String slug = productDto.getSlug();
+        if (slug == null || slug.isBlank()) {
+            slug = generateSlug(productDto.getName());
+        }
+        // Vérifier l'unicité du slug
+        String originalSlug = slug;
+        int suffix = 1;
+        while (productRepository.findBySlug(slug) != null) {
+            slug = originalSlug + "-" + suffix++;
+        }
+        product.setSlug(slug);
 
         Category category = categoryService.getCategory(productDto.getCategoryId());
         if (null != category) {
@@ -81,9 +98,9 @@ public class ProductMapper {
         productDto.setNewArrival(product.isNewArrival());
         productDto.setPrice(product.getPrice());
         productDto.setCategoryId(product.getCategory() != null ? product.getCategory().getId() : null);
-        productDto.setCategoryName(product.getCategory() != null ? product.getCategory().getName() : null); // Ajout du nom de la catégorie
+        productDto.setCategoryName(product.getCategory() != null ? product.getCategory().getName() : null);
         productDto.setCategoryTypeId(product.getCategoryType() != null ? product.getCategoryType().getId() : null);
-        productDto.setCategoryTypeName(product.getCategoryType() != null ? product.getCategoryType().getName() : null); // Ajout du nom du type de catégorie
+        productDto.setCategoryTypeName(product.getCategoryType() != null ? product.getCategoryType().getName() : null);
 
         if (product.getProductVariants() != null) {
             productDto.setVariants(product.getProductVariants().stream()
@@ -123,23 +140,6 @@ public class ProductMapper {
         return products.stream().map(this::mapToProductDto).toList();
     }
 
-    private ProductDto mapProductToDTo(Product product) {
-        return ProductDto.builder()
-                .id(product.getId())
-                .brand(product.getBrand())
-                .name(product.getName())
-                .price(product.getPrice())
-                .isNewArrival(product.isNewArrival())
-                .rating(product.getRating())
-                .description(product.getDescription())
-                .categoryId(product.getCategory() != null ? product.getCategory().getId() : null)
-                .categoryName(product.getCategory() != null ? product.getCategory().getName() : null) // Ajout du nom de la catégorie
-                .categoryTypeId(product.getCategoryType() != null ? product.getCategoryType().getId() : null)
-                .categoryTypeName(product.getCategoryType() != null ? product.getCategoryType().getName() : null) // Ajout du nom du type de catégorie
-                .thumbnail(getProductThumbnail(product.getResources()))
-                .build();
-    }
-
     private String getProductThumbnail(List<Resources> resources) {
         if (resources == null || resources.isEmpty()) {
             return null;
@@ -149,5 +149,23 @@ public class ProductMapper {
                 .map(Resources::getUrl)
                 .findFirst()
                 .orElse(null);
+    }
+
+    public List<ProductVariantDto> mapProductVariantListToDto(List<ProductVariant> productVariants) {
+        return productVariants.stream().map(this::mapToProductVariantDto).toList();
+    }
+
+    public List<ProductResourceDto> mapProductResourcesListToDto(List<Resources> resources) {
+        return resources.stream().map(this::mapToProductResourceDto).toList();
+    }
+
+    // Méthode pour générer un slug à partir du nom du produit
+    private String generateSlug(String name) {
+        if (name == null || name.isBlank()) {
+            return UUID.randomUUID().toString(); // Fallback à UUID si le nom est vide
+        }
+        return name.toLowerCase()
+                .replaceAll("[^a-z0-9]+", "-") // Remplacer les caractères non alphanumériques par des tirets
+                .replaceAll("^-|-$", ""); // Supprimer les tirets en début ou fin
     }
 }
