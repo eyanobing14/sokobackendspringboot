@@ -5,13 +5,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table (name = "products")
+@Table(name = "products")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,7 +26,7 @@ public class Product {
     @GeneratedValue
     private UUID id;
 
-    @Column
+    @Column(nullable = false)
     private String name;
 
     @Column
@@ -37,43 +41,31 @@ public class Product {
     @Column
     private Float rating;
 
-    @Column(nullable = false)
+    @Column(name = "is_new_arrival")
     private boolean isNewArrival;
 
-    @Column(nullable = false,unique = true)
+    @Column(nullable = false, unique = true)
     private String slug;
 
-
-    @Column(nullable = false)
-    @Temporal(TemporalType.TIMESTAMP)
-    private java.util.Date createdAt;
-
-    @Column(nullable = false)
-    @Temporal(TemporalType.TIMESTAMP)
-    private java.util.Date updatedAt;
-
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
-    private List<ProductVariant> productVariants;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn (name="categoryType_id",nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn (name="category_id",nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "category_type_id")
     private CategoryType categoryType;
 
-    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
-    private List<Resources> resources;
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ProductVariant> productVariants = new ArrayList<>();
 
-    @PrePersist
-    protected void onCreate(){
-        createdAt = new java.util.Date();
-        updatedAt=createdAt;
-    }
+    @OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Resources> resources = new ArrayList<>();
 
-    @PreUpdate
-    protected void onUpdate(){
-        updatedAt = new java.util.Date();
-    }
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 }

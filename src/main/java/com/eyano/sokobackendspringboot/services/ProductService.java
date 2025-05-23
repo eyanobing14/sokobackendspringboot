@@ -9,8 +9,7 @@ import java.util.UUID;
 public interface ProductService {
     Product addProduct(ProductDto productDto);
     List<ProductDto> getAllProducts(UUID categoryId, UUID typeId);
-
     ProductDto getProductBySlug(String slug);
-
-    ProductDto getProductById(UUID id); // Add id parameter
+    ProductDto getProductById(UUID id);
+    Product updateProduct(ProductDto productDto);
 }

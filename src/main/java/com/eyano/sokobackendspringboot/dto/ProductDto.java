@@ -1,4 +1,6 @@
 package com.eyano.sokobackendspringboot.dto;
+
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,22 +15,39 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@NotNull
 public class ProductDto {
 
     private UUID id;
+
+    @NotBlank(message = "Le nom du produit ne peut pas être vide")
     private String name;
+
     private String description;
+
+    @NotNull(message = "Le prix ne peut pas être nul")
     private BigDecimal price;
+
+    @NotBlank(message = "La marque ne peut pas être vide")
     private String brand;
+
     private Float rating;
+
     private boolean isNewArrival;
+
+    @NotNull(message = "L'ID de catégorie ne peut pas être nul")
     private UUID categoryId;
+
     private UUID categoryTypeId;
-    private String categoryName; // Ajout du champ categoryName
-    private String categoryTypeName; // Ajout du champ categoryTypeName
+
+    private String categoryName;
+
+    private String categoryTypeName;
+
     private List<ProductVariantDto> variants;
+
     private List<ProductResourceDto> productResources;
+
     private String thumbnail;
+
     private String slug;
 }
