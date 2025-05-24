@@ -1,5 +1,6 @@
 package com.eyano.sokobackendspringboot.auth.controller;
 
+import com.eyano.sokobackendspringboot.auth.config.JWTTokenHelper;
 import com.eyano.sokobackendspringboot.auth.dto.LoginRequest;
 import com.eyano.sokobackendspringboot.auth.dto.RegistrationRequest;
 import com.eyano.sokobackendspringboot.auth.dto.RegistrationResponse;
@@ -30,7 +31,8 @@ public class AuthController {
     RegistrationService registrationService;
     @Autowired
     UserDetailsService userDetailsService;
-
+    @Autowired
+    JWTTokenHelper jwtTokenHelper;
 
     @PostMapping("/login")
     public ResponseEntity<UserToken> login(@RequestBody LoginRequest loginRequest) {
@@ -42,8 +44,7 @@ public class AuthController {
                 if (!user.isEnabled()) {
                     return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
                 }
-                // TODO: Implement actual token generation (e.g., JWT)
-                String token = "generated-token-placeholder"; // Placeholder for token generation
+                String token = jwtTokenHelper.generateToken(user.getUsername());
                 UserToken userToken = UserToken.builder().token(token).build();
                 return new ResponseEntity<>(userToken, HttpStatus.OK);
             }
@@ -56,22 +57,19 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<RegistrationResponse> register(@RequestBody RegistrationRequest request) {
         RegistrationResponse registrationResponse = registrationService.createUser(request);
-
-        return new ResponseEntity<>(registrationResponse, registrationResponse.getCode()==200 ?HttpStatus.OK: HttpStatus.BAD_REQUEST);
-
+        return new ResponseEntity<>(registrationResponse, registrationResponse.getCode() == 200 ? HttpStatus.OK : HttpStatus.BAD_REQUEST);
     }
 
     @PostMapping("/verify")
-    public  ResponseEntity<?> verifyCode(@RequestBody Map<String,String> map){
+    public ResponseEntity<?> verifyCode(@RequestBody Map<String, String> map) {
         String userName = map.get("userName");
         String code = map.get("code");
 
-        User user= (User) userDetailsService.loadUserByUsername(userName);
-        if(null!= user && user.getVerificationCode().equals(code)){
+        User user = (User) userDetailsService.loadUserByUsername(userName);
+        if (null != user && user.getVerificationCode().equals(code)) {
             registrationService.verifyUser(userName);
-            return  new ResponseEntity<>(HttpStatus.OK);
+            return new ResponseEntity<>(HttpStatus.OK);
         }
-        return new ResponseEntity<>(HttpStatus.BAD_REQUEST );
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
-
 }
