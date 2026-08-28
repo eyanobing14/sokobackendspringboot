@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import com.eyano.sokobackendspringboot.entities.Address;
 
 @Table(name = "AUTH_USER_DETAILS")
 @Entity
@@ -29,27 +30,33 @@ public class User implements UserDetails {
     private String firstName;
 
     private String lastName;
+
     @JsonIgnore
     private String password;
 
     private LocalDateTime createdOn;
 
     private LocalDateTime updatedOn;
+
     @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(name = "phone_number") // Explicitly define column name
+    @Column(name = "phone_number")
     private String phoneNumber;
 
     private String provider;
 
     private String VerificationCode;
 
+    @Builder.Default
     private boolean enabled = false;
 
     @ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JoinTable(name = "AUTH_USER_AUTHORITY", joinColumns = @JoinColumn(referencedColumnName = "id"), inverseJoinColumns = @JoinColumn(referencedColumnName = "id"))
     private List<Authority> authorities;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    private List<Address> adressList;
 
     @PrePersist
     public void prePersist() {

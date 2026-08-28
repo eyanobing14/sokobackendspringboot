@@ -19,7 +19,7 @@ public class CategoryController {
     @Autowired
     private CategoryService categoryService;
 
-    @GetMapping("/{id}")
+    @GetMapping("v1/{id}")
     public ResponseEntity<Category> getCategoryById(@PathVariable(value = "id") UUID categoryId) {
         Category category = categoryService.getCategory(categoryId);
         return new ResponseEntity<>(category, HttpStatus.OK);

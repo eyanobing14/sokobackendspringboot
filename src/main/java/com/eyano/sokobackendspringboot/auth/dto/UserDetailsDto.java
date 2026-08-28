@@ -1,5 +1,6 @@
 package com.eyano.sokobackendspringboot.auth.dto;
 
+import com.eyano.sokobackendspringboot.entities.Address;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,5 +20,6 @@ public class UserDetailsDto {
     private String lastName;
     private String phoneNumber;
     private String email;
-    private List<AuthorityDto> authorityList; // Uses AuthorityDto
+    private Object authorityList; // Uses AuthorityDto
+    private List<Address> addressList;
 }

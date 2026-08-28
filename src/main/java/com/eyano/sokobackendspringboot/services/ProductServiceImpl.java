@@ -6,6 +6,7 @@ import com.eyano.sokobackendspringboot.exceptions.ResourceNotFoundException;
 import com.eyano.sokobackendspringboot.mapper.ProductMapper;
 import com.eyano.sokobackendspringboot.repositories.ProductRepository;
 import com.eyano.sokobackendspringboot.specification.ProductSpecification;
+import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -139,5 +140,32 @@ public class ProductServiceImpl implements ProductService {
         Product savedProduct = productRepository.save(existingProduct);
         logger.info("Successfully updated product with ID: {}", savedProduct.getId());
         return savedProduct;
+    }
+
+    @Override
+    public Product fetchProductById(UUID id) throws Exception {
+        return productRepository.findById(id).orElseThrow(BadRequestException::new);
+    }
+
+    @Override
+    @Transactional
+    public void deleteProduct(UUID id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product Not Found for ID: " + id));
+        productRepository.deleteById(id);
+    }
+
+    @Override
+    public ProductDto convertToDto(Product product) {
+        ProductDto productDto = productMapper.mapToProductDto(product);
+        if (product.getCategory() != null) {
+            productDto.setCategoryId(product.getCategory().getId());
+        }
+        if (product.getCategoryType() != null) {
+            productDto.setCategoryTypeId(product.getCategoryType().getId());
+        }
+        productDto.setVariants(productMapper.mapProductVariantListToDto(product.getProductVariants()));
+        productDto.setProductResources(productMapper.mapProductResourcesListToDto(product.getResources()));
+        return productDto;
     }
 }

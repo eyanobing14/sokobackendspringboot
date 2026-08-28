@@ -10,6 +10,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -28,17 +29,24 @@ public class WebSecurityConfig {
     private JWTTokenHelper jwtTokenHelper;
 
     private static final String[] publicApis = {
+            "/",
             "/api/auth/**"
     };
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
         http
-                .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless JWT-based authentication
+                .csrf(AbstractHttpConfigurer::disable) // Disable CSRF for stateless JWT-based authentication
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Stateless session
                 .authorizeHttpRequests((authorize) -> authorize
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/products", "/api/category").permitAll()
+                        // Public: product listing, search, details, categories, reviews (read)
+                        .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**", "/api/category/**", "/api/categories").permitAll()
+                        // Public: admin CRUD on products/categories
+                        .requestMatchers(HttpMethod.POST, "/api/category/**", "/api/products/**").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/category/**", "/api/products/**").permitAll()
+                        .requestMatchers(HttpMethod.DELETE, "/api/category/**", "/api/products/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(new JWTAuthenticationFilter(userDetailsService, jwtTokenHelper),

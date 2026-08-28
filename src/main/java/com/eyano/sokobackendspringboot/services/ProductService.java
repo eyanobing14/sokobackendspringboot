@@ -12,4 +12,7 @@ public interface ProductService {
     ProductDto getProductBySlug(String slug);
     ProductDto getProductById(UUID id);
     Product updateProduct(ProductDto productDto);
+    Product fetchProductById(UUID uuid) throws Exception;
+    void deleteProduct(UUID id);
+    ProductDto convertToDto(Product product);
 }
