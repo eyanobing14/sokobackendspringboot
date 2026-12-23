@@ -6,8 +6,11 @@ import com.eyano.sokobackendspringboot.entities.Category;
 import com.eyano.sokobackendspringboot.entities.CategoryType;
 import com.eyano.sokobackendspringboot.exceptions.ResourceNotFoundException;
 import com.eyano.sokobackendspringboot.repositories.CategoryRepository;
+import com.eyano.sokobackendspringboot.repositories.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +20,9 @@ import java.util.stream.Collectors;
 public class CategoryService {
     @Autowired
     private CategoryRepository categoryRepository;
+
+    @Autowired
+    private ProductRepository productRepository;
 
     public Category getCategory(UUID categoryId) {
         return categoryRepository.findById(categoryId)
@@ -72,6 +78,10 @@ public class CategoryService {
     public void deleteCategory(UUID categoryId) {
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new ResourceNotFoundException("Categorie non Disponible id: " + categoryId));
+        if (productRepository.existsByCategoryId(categoryId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Catégorie utilisée par des produits, suppression impossible");
+        }
         categoryRepository.deleteById(categoryId);
     }
 }

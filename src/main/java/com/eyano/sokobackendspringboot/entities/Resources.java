@@ -1,5 +1,6 @@
 package com.eyano.sokobackendspringboot.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,7 +21,6 @@ public class Resources {
     @GeneratedValue
     private UUID id;
 
-
     @Column(nullable = false)
     private String name;
 
@@ -33,8 +33,8 @@ public class Resources {
     @Column(nullable = false)
     private String type;
 
+    @JsonIgnore
     @ManyToOne
-    @JoinColumn(name = "product_id ",nullable = false)
+    @JoinColumn(name = "product_id", nullable = false)
     private Product product;
-
 }

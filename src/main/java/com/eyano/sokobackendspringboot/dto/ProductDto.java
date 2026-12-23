@@ -22,6 +22,7 @@ public class ProductDto {
     private String description;
     private BigDecimal price;
     private String brand;
+    @com.fasterxml.jackson.annotation.JsonProperty("isNewArrival")
     private boolean isNewArrival;
     private UUID categoryId;
     private UUID categoryTypeId;

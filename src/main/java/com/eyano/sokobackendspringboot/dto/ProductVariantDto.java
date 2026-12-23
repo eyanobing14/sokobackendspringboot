@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -18,6 +17,5 @@ public class ProductVariantDto {
     private String color;
     private String size;
     private Integer stockQuantity;
-
+    private BigDecimal price;
 }
-
