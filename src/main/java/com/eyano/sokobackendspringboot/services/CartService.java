@@ -58,6 +58,8 @@ public class CartService {
         }
 
         Optional<CartItem> existing = cartItemRepository.findByUserIdAndVariantId(userId, variantId);
+        int requestedQuantity = quantity + existing.map(CartItem::getQuantity).orElse(0);
+        ensureStockAvailable(variant, requestedQuantity);
         if (existing.isPresent()) {
             CartItem item = existing.get();
             item.setQuantity(item.getQuantity() + quantity);
@@ -81,6 +83,7 @@ public class CartService {
             if (quantity <= 0) {
                 cartItemRepository.delete(item);
             } else {
+                ensureStockAvailable(item.getVariant(), quantity);
                 item.setQuantity(quantity);
                 cartItemRepository.save(item);
             }
@@ -97,6 +100,14 @@ public class CartService {
     @Transactional
     public void clear(UUID userId) {
         cartItemRepository.deleteByUserId(userId);
+    }
+
+    private void ensureStockAvailable(ProductVariant variant, int requestedQuantity) {
+        int available = variant.getStockQuantity() == null ? 0 : variant.getStockQuantity();
+        if (requestedQuantity > available) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Stock insuffisant pour la variante " + variant.getId() + " (disponible : " + available + ")");
+        }
     }
 
     private Map<String, Object> buildResponse(UUID userId) {

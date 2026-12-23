@@ -111,6 +111,34 @@ class CartServiceTest {
     }
 
     @Test
+    void rejectsAddWhenStockIsInsufficient() {
+        stubProductAndVariant();
+        when(cartItemRepository.findByUserIdAndVariantId(userId, variant.getId()))
+                .thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> cartService.addItem(userId, product.getId(), variant.getId(), 6));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(cartItemRepository, never()).save(any());
+    }
+
+    @Test
+    void countsExistingQuantityWhenCheckingStock() {
+        stubProductAndVariant();
+        CartItem existing = CartItem.builder().id(UUID.randomUUID()).user(user).product(product)
+                .variant(variant).quantity(4).build();
+        when(cartItemRepository.findByUserIdAndVariantId(userId, variant.getId()))
+                .thenReturn(Optional.of(existing));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> cartService.addItem(userId, product.getId(), variant.getId(), 2));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(cartItemRepository, never()).save(any());
+    }
+
+    @Test
     void updateQuantityToZeroDeletesItem() {
         CartItem existing = CartItem.builder().id(UUID.randomUUID()).user(user).product(product)
                 .variant(variant).quantity(2).build();
@@ -133,6 +161,21 @@ class CartServiceTest {
 
         verify(cartItemRepository).save(existing);
         assertEquals(4, existing.getQuantity());
+    }
+
+    @Test
+    void rejectsUpdateWhenStockIsInsufficient() {
+        CartItem existing = CartItem.builder().id(UUID.randomUUID()).user(user).product(product)
+                .variant(variant).quantity(2).build();
+        when(cartItemRepository.findByUserIdAndVariantId(userId, variant.getId()))
+                .thenReturn(Optional.of(existing));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> cartService.updateQuantity(userId, variant.getId(), 6));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        assertEquals(2, existing.getQuantity());
+        verify(cartItemRepository, never()).save(any());
     }
 
     @Test
